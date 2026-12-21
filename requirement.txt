@@ -1,0 +1,17 @@
+The next step is a practical online assessment on Coderbyte, which every candidate for this role completes so that we evaluate everyone the same way.
+
+
+
+What to expect
+
+- About 1 hour 45 minutes, in one sitting. Once you start, the timer runs and you cannot pause.
+
+- A computer with a webcam or microphone is required (one challenge asks for a short spoken explanation of your solution). It cannot be taken on a phone.
+
+- Multiple-choice questions on infrastructure and databases, three short technical challenges (Bash, SQL Server, Kubernetes) and three written questions about investigating and communicating during an incident.
+
+
+
+How we grade
+
+For the written questions we look at the order of your steps, your use of evidence and how you communicate, not at whether you guess the root cause. Short, structured answers score better than long ones. Please complete the assessment on your own: you may look things up, but the reasoning and the code must be yours. Pasting, tab changes and AI usage are recorded by the platform.
