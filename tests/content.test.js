@@ -103,3 +103,29 @@ test('glossary merges terms from all lessons, sorted, and each term links to a l
   assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })));
   for (const t of ['inode', 'connection leak', 'readiness', 'blast radius', 'idempotent', 'sargable']) assert.ok(names.some((n) => n.includes(t)), `glossary missing ${t}`);
 });
+
+test('answer templates: complete rows, every issue grouped, links resolve, search works', async () => {
+  const t = await import('../src/js/content/templates.js');
+  const { matchIssue } = await import('../src/js/views/templates.js');
+  const { QUESTION_BY_ID } = await import('../src/js/content/index.js');
+  assert.ok(t.ISSUES.length >= 45);
+  const grouped = new Set(t.LOOKALIKES.flatMap((l) => l.issues));
+  for (const i of t.ISSUES) {
+    for (const f of ['issue', 'evidence', 'means', 'check', 'action', 'dont', 'idn']) assert.ok(i[f] && i[f].trim(), `${i.id}.${f}`);
+    assert.ok(i.terms.length >= 3, i.id);
+    assert.ok(QUESTION_BY_ID[i.practice], `${i.id} practice link`);
+    assert.ok(grouped.has(i.id), `${i.id} is in no look-alike group`);
+  }
+  for (const [topic] of t.TOPICS) assert.ok(t.ISSUES.filter((i) => i.topic === topic).length >= 4, topic);
+  const find = (q) => t.ISSUES.filter((i) => matchIssue(i, q)).map((i) => i.id);
+  assert.ok(find('oomkilled').includes('k8s-oom'));
+  assert.ok(find('inode').includes('inode'));
+  assert.ok(find('pool').includes('sql-pool'));
+  assert.deepEqual(find('zzzz-nothing'), []);
+});
+
+test('answer templates: sample answers do not reuse the mock exam facts', async () => {
+  const t = await import('../src/js/content/templates.js');
+  const texts = [...t.EXAMPLES.map((e) => e.text), ...t.MESSAGES.map((m) => m.text)].join('\n');
+  for (const leak of ['11:40 UTC', '15:10 UTC', 'inventory-api', '09:20 UTC']) assert.ok(!texts.includes(leak), leak);
+});

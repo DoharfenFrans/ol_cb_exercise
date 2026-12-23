@@ -2,7 +2,8 @@
 import { MODULES, MOCK, PLAN, LESSON_INDEX, MODULE_BY_ID, REFERENCE_LINKS } from '../src/js/content/index.js';
 import { SECTION_WEIGHTS } from '../src/js/mock.js';
 import { COMMANDS, COMMAND_TOOLS } from '../src/js/content/commands.js';
-import { NEWBIE } from '../src/js/content/index.js';
+import { NEWBIE, QUESTION_BY_ID } from '../src/js/content/index.js';
+import { ISSUES, LOOKALIKES, MESSAGES, EXAMPLES, PHRASES, TERMS, TOPICS, FRAMEWORK } from '../src/js/content/templates.js';
 
 const errors = [];
 const err = (m) => errors.push(m);
@@ -103,6 +104,29 @@ for (const id of Object.keys(LESSON_INDEX)) {
   }
 }
 Object.keys(NEWBIE).forEach((id) => need(LESSON_INDEX[id], `newbie.js: unknown lesson ${id}`));
+
+// Answer templates: complete rows, known topics, links that resolve, every issue in a look-alike group
+const topicIds = new Set(TOPICS.map((t) => t[0]));
+const issueIds = new Set();
+need(FRAMEWORK.length === 7, 'templates: framework has 7 points');
+ISSUES.forEach((x) => {
+  need(!issueIds.has(x.id), `template issue ${x.id}: duplicate`); issueIds.add(x.id);
+  need(topicIds.has(x.topic), `template issue ${x.id}: unknown topic`);
+  for (const f of ['issue', 'evidence', 'means', 'check', 'action', 'dont', 'idn']) need(str(x[f]), `template issue ${x.id}: missing ${f}`);
+  need(Array.isArray(x.terms) && x.terms.length >= 3, `template issue ${x.id}: needs >= 3 terms`);
+  need(QUESTION_BY_ID[x.practice], `template issue ${x.id}: practice link ${x.practice} does not exist`);
+});
+TOPICS.forEach(([t]) => need(ISSUES.filter((x) => x.topic === t).length >= 4, `templates: topic ${t} needs >= 4 issues`));
+const grouped = new Set(LOOKALIKES.flatMap((l) => l.issues));
+LOOKALIKES.forEach((l) => { need(l.issues.length >= 3 && l.tell.length >= 3 && str(l.idn), `look-alike ${l.id}: issues/tell/idn`); l.issues.forEach((id) => need(issueIds.has(id), `look-alike ${l.id}: unknown issue ${id}`)); });
+ISSUES.forEach((x) => need(grouped.has(x.id), `template issue ${x.id}: not in any look-alike group`));
+need(MESSAGES.length >= 6 && MESSAGES.every((m) => str(m.to) && str(m.text) && /\d\d:\d\d/.test(m.text)), 'templates: >= 6 team messages, each with a time');
+need(EXAMPLES.length === 3 && EXAMPLES.every((e) => str(e.text) && e.why.length >= 4 && QUESTION_BY_ID[e.practice]), 'templates: 3 full examples with reasons');
+need(PHRASES.length >= 5, 'templates: phrase groups');
+TERMS.forEach((g) => { need(topicIds.has(g.topic) && g.items.length >= 5, `templates: terms for ${g.topic}`); g.items.forEach((t) => need(t.length === 3 && t.every(str), `templates: term ${t[0]} needs term, meaning and example`)); });
+// Mock answers must not leak: sample examples may not reuse the mock's exact facts
+const mockFacts = ['11:40 UTC', '15:10', 'ticket #4821'.replace('ticket ', ''), 'inventory-api', 'report-gen'];
+[...EXAMPLES.map((e) => [e.id, e.text]), ...MESSAGES.map((m) => [m.to, m.text])].forEach(([id, text]) => ['11:40 UTC', '15:10 UTC', '15:05', 'inventory-api', '09:20 UTC'].forEach((f) => need(!text.includes(f), `templates ${id} reuses mock facts (${f})`)));
 
 // Command dictionary
 const toolIds = new Set(COMMAND_TOOLS.map((t) => t[0]));

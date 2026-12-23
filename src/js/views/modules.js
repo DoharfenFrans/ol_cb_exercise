@@ -90,7 +90,8 @@ export function moduleView(ctx, id, params) {
   root.appendChild(h('section', { class: 'card' }, h('h2', {}, m.checklist.title), h('ol', {}, m.checklist.steps.map((s) => h('li', {}, s)))));
 
   const chal = h('section', { class: 'card', id: 'challenges' }, h('h2', {}, `Challenges (${m.challenges.length})`),
-    h('p', { class: 'muted small' }, 'Foundational, practical and advanced. Answer keys stay hidden until you submit or choose to open them.'));
+    h('p', { class: 'muted small' }, 'Foundational, practical and advanced. Answer keys stay hidden until you submit or choose to open them.'),
+    ['incident', 'comms', 'k8s', 'sql', 'infra'].includes(m.id) ? h('p', { class: 'small' }, 'Written answers: ', link('#/templates', 'open the Answer Templates cheat sheet', 'btn tiny')) : null);
   m.challenges.forEach((q) => chal.appendChild(mountQuestion(q, { store, onChange: () => { /* progress stored */ } })));
   root.appendChild(chal);
 

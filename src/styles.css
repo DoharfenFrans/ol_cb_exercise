@@ -118,3 +118,10 @@ table.crit tr.met td:first-child{color:var(--ok)}table.crit tr.miss td:first-chi
 .newbie h4{margin:.5rem 0 .2rem;color:var(--ok)}
 .techhead{margin:1rem 0 .2rem;padding-top:.6rem;border-top:1px dashed var(--line);color:var(--muted);text-transform:uppercase;font-size:.75rem;letter-spacing:.05em}
 .glossary dt{font-weight:700;margin-top:.8rem}.glossary dd{margin:.1rem 0 0 0;padding-bottom:.5rem;border-bottom:1px solid var(--line)}
+
+.tplbox{white-space:pre-wrap;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.8rem;font:.88rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:auto}
+.issue{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:.7rem 1rem;margin:.7rem 0}
+.issuegrid{display:grid;grid-template-columns:130px minmax(0,1fr);gap:.3rem .8rem;margin:.4rem 0}
+.issuegrid dt{font-weight:600;color:var(--muted)}.issuegrid dd{margin:0}.issuegrid .dont{color:var(--bad)}
+.exs>summary{font-size:1.05rem}
+@media (max-width:600px){.issuegrid{grid-template-columns:1fr}.issuegrid dt{margin-top:.4rem}}

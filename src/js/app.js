@@ -9,6 +9,7 @@ import { resultsView } from './views/results.js';
 import { referenceView } from './views/reference.js';
 import { commandsView } from './views/commands.js';
 import { glossaryView } from './views/glossary.js';
+import { templatesView } from './views/templates.js';
 import { settingsView } from './views/settings.js';
 import { remainingMs } from './timer.js';
 import { formatClock } from './util.js';
@@ -21,7 +22,7 @@ let leaveFns = [];
 const NAV = [
   ['#/', 'Dashboard', 'home'], ['#/day/1', 'Day 1: Foundations', 'd1'], ['#/day/2', 'Day 2: Operations', 'd2'],
   ['#/practice', 'Practice Arena', 'practice'], ['#/mock', 'Final Mock Assessment', 'mock'], ['#/results', 'Results & Answer Key', 'results'],
-  ['#/reference', 'Reference Library', 'reference'], ['#/commands', 'Command Dictionary', 'commands'], ['#/glossary', 'Glossary', 'glossary'], ['#/settings', 'Settings & Data', 'settings'],
+  ['#/reference', 'Reference Library', 'reference'], ['#/commands', 'Command Dictionary', 'commands'], ['#/glossary', 'Glossary', 'glossary'], ['#/templates', 'Answer Templates', 'templates'], ['#/settings', 'Settings & Data', 'settings'],
 ];
 
 function applyTheme() {
@@ -58,6 +59,7 @@ function render() {
     else if (a === 'reference') view = referenceView(ctx);
     else if (a === 'commands') view = commandsView(ctx, params);
     else if (a === 'glossary') view = glossaryView(ctx, params);
+    else if (a === 'templates') view = templatesView(ctx, params);
     else if (a === 'settings') view = settingsView(ctx);
     else view = h('div', { class: 'card' }, h('h1', {}, 'Page not found'), h('a', { class: 'btn', href: '#/' }, 'Back to the dashboard'));
   } catch (e) {
