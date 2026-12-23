@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { installDom, mkEl } from './dom-shim.js';
 test('end-to-end UI flow: practice, hints, mock timer, auto-submit, export/import', { timeout: 30000 }, async () => {
 const env = installDom();
-for (const id of ['app','nav','menu','mockbadge','themebtn','menubtn']) { const e = mkEl(id==='themebtn'||id==='menubtn'?'button':'div',{id}); env.byId[id]=e; env.body.appendChild(e); }
+for (const id of ['app','nav','menu','mockbadge','themebtn','menubtn','langbtn']) { const e = mkEl(id.endsWith('btn')?'button':'div',{id}); env.byId[id]=e; env.body.appendChild(e); }
 
 await import('../src/js/app.js');
 const { store } = window.__exercise; const app = env.byId.app;

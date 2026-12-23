@@ -12,6 +12,7 @@ import { glossaryView } from './views/glossary.js';
 import { templatesView } from './views/templates.js';
 import { settingsView } from './views/settings.js';
 import { remainingMs } from './timer.js';
+import { getLang } from './i18n.js';
 import { formatClock } from './util.js';
 
 const store = createStore();
@@ -115,6 +116,28 @@ document.getElementById('themebtn').addEventListener('click', () => {
   store.setPref('theme', dark ? 'light' : 'dark');
   applyTheme();
 });
+function paintLang() {
+  const b = document.getElementById('langbtn');
+  const id = getLang(store) === 'id';
+  document.documentElement.lang = id ? 'id' : 'en';
+  if (b) { b.textContent = id ? 'ID · EN' : 'EN · ID'; b.setAttribute('aria-label', id ? 'Bahasa materi: Indonesia. Klik untuk beralih ke English' : 'Lesson language: English. Click to switch to Indonesian'); b.setAttribute('aria-pressed', String(id)); }
+}
+document.getElementById('langbtn').addEventListener('click', () => {
+  store.setPref('lang', getLang(store) === 'id' ? 'en' : 'id');
+  paintLang();
+  const lang = getLang(store);
+  const { path } = parseHash();
+  if (path[0] === 'mock') return; // never re-render a running mock
+  const y = window.scrollY; render(); window.scrollTo(0, y);
+  toastLang(lang);
+});
+function toastLang(lang) {
+  const t = document.getElementById('toast') || h('div', { id: 'toast', role: 'status', 'aria-live': 'polite' });
+  if (!t.parentNode) document.body.appendChild(t);
+  t.className = 'toast show info';
+  t.textContent = lang === 'id' ? 'Materi dalam Bahasa Indonesia. Soal dan challenge tetap English.' : 'Lessons in English.';
+  setTimeout(() => { t.className = 'toast'; }, 2800);
+}
 document.getElementById('menubtn').addEventListener('click', () => {
   const m = document.getElementById('menu'); const open = m.classList.toggle('open');
   document.getElementById('menubtn').setAttribute('aria-expanded', String(open));
@@ -129,5 +152,5 @@ window.addEventListener('beforeunload', (e) => { const s = store.state.mock.sess
 const origReset = store.reset; store.reset = () => { origReset(); render(); };
 const origImport = store.importJSON; store.importJSON = (t) => { const r = origImport(t); if (r.ok) render(); return r; };
 
-buildNav(); applyTheme(); render();
+buildNav(); applyTheme(); paintLang(); render();
 window.__exercise = { store };

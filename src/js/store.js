@@ -5,7 +5,7 @@ export const SCHEMA_VERSION = 1;
 export function defaultState() {
   return {
     version: SCHEMA_VERSION,
-    prefs: { theme: 'auto', showEstimates: true },
+    prefs: { theme: 'auto', lang: 'en', showEstimates: true },
     modules: {},      // id -> { done:boolean, confidence:1..5, revisit:boolean, doneAt }
     attempts: {},     // questionId -> [{ at, answer, ratio, hints, final }]
     hints: {},        // questionId -> number of hints revealed (current try)

@@ -2,6 +2,7 @@ import { h } from '../util.js';
 import { COMMANDS, COMMAND_TOOLS } from '../content/commands.js';
 import { codeBlock } from '../md.js';
 import { pageHeader } from '../ui/common.js';
+import { getLang, localCommand } from '../i18n.js';
 
 const SAFETY = { 'read-only': ['Read-only', 'ok'], 'changes state': ['Changes state', 'info'], destructive: ['Destructive: preview + approval', 'bad'] };
 
@@ -14,7 +15,7 @@ export function matchCommand(c, q) {
 export function commandsView(ctx, params = {}) {
   const f = { tool: params.tool || '', q: params.q || '', safety: '' };
   const root = h('div', {});
-  root.appendChild(pageHeader('Command Dictionary', 'Important commands with every option explained. Search by command, option or purpose. Examples are never executed by this app.'));
+  root.appendChild(pageHeader('Command Dictionary', getLang(ctx.store) === 'id' ? 'Command penting dengan penjelasan tiap opsi (opsi tetap dalam English, ringkasan dan catatan dalam Indonesia). Cari berdasarkan command, opsi, atau tujuan. Contoh tidak pernah dijalankan oleh aplikasi ini.' : 'Important commands with every option explained. Search by command, option or purpose. Examples are never executed by this app.'));
   const list = h('div', { class: 'cmdlist' });
   const count = h('p', { class: 'muted small', 'aria-live': 'polite' });
 
@@ -34,14 +35,16 @@ export function commandsView(ctx, params = {}) {
   function draw() {
     const rows = COMMANDS.filter((c) => (!f.tool || c.tool === f.tool) && (!f.safety || c.safety === f.safety) && matchCommand(c, f.q));
     count.textContent = `${rows.length} of ${COMMANDS.length} commands`;
-    list.replaceChildren(...(rows.length ? rows.map((c) => {
+    const lang = getLang(ctx.store);
+    list.replaceChildren(...(rows.length ? rows.map((raw) => {
+      const c = localCommand(raw, lang);
       const [label, cls] = SAFETY[c.safety];
       return h('details', { class: 'cmd', open: !!f.q && rows.length <= 6 },
         h('summary', {}, h('code', { class: 'cmdname' }, c.name), ' ', h('span', { class: `pill ${cls}` }, label), ' ', h('span', { class: 'pill' }, (COMMAND_TOOLS.find((t) => t[0] === c.tool) || [])[1]), h('span', { class: 'muted small cmdsum' }, ` ${c.summary}`)),
-        h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Option / syntax'), h('th', {}, 'What it does'))),
+        h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, lang === 'id' ? 'Opsi / sintaks' : 'Option / syntax'), h('th', {}, lang === 'id' ? 'Fungsinya (English)' : 'What it does'))),
           h('tbody', {}, c.options.map(([o, d]) => h('tr', {}, h('td', {}, h('code', {}, o)), h('td', {}, d)))))),
         c.examples.length ? h('div', {}, h('h4', {}, 'Examples'), h('div', { html: codeBlock(c.examples.join('\n'), c.tool === 'sql' ? 'sql' : 'bash') })) : null,
-        c.tip ? h('p', { class: 'notice' }, h('strong', {}, 'Watch out: '), c.tip) : null);
+        c.tip ? h('p', { class: 'notice' }, h('strong', {}, lang === 'id' ? 'Perhatikan: ' : 'Watch out: '), c.tip) : null);
     }) : [h('p', { class: 'muted' }, 'No command matches. Try a shorter search term.')]));
   }
   draw();

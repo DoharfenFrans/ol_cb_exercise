@@ -3,6 +3,8 @@ import { MODULES, MOCK, PLAN, LESSON_INDEX, MODULE_BY_ID, REFERENCE_LINKS } from
 import { SECTION_WEIGHTS } from '../src/js/mock.js';
 import { COMMANDS, COMMAND_TOOLS } from '../src/js/content/commands.js';
 import { NEWBIE, QUESTION_BY_ID } from '../src/js/content/index.js';
+import { ID } from '../src/js/content/id/index.js';
+import { extractFences, markerCount } from '../src/js/i18n.js';
 import { ISSUES, LOOKALIKES, MESSAGES, EXAMPLES, PHRASES, TERMS, TOPICS, FRAMEWORK } from '../src/js/content/templates.js';
 
 const errors = [];
@@ -104,6 +106,33 @@ for (const id of Object.keys(LESSON_INDEX)) {
   }
 }
 Object.keys(NEWBIE).forEach((id) => need(LESSON_INDEX[id], `newbie.js: unknown lesson ${id}`));
+
+// Indonesian layer: complete, same structure as English, code blocks never duplicated or lost
+for (const m of MODULES) {
+  const t = ID.modules[m.id];
+  need(t, `id: module ${m.id} has no Indonesian text`);
+  if (t) {
+    need(str(t.short) && t.objectives.length === m.objectives.length && t.objectives.every(str), `id: module ${m.id} objectives count must match (${m.objectives.length})`);
+    need(t.checklist && str(t.checklist.title) && t.checklist.steps.length === m.checklist.steps.length && t.checklist.steps.every(str), `id: module ${m.id} checklist steps must match (${m.checklist.steps.length})`);
+    need(t.commands.length === m.commands.length && t.commands.every(str), `id: module ${m.id} needs ${m.commands.length} command explanations, has ${t.commands.length}`);
+  }
+  for (const l of m.lessons) {
+    const x = ID.lessons[l.id];
+    need(x, `id: lesson ${l.id} not translated`);
+    if (!x) continue;
+    need(str(x.title) && str(x.md), `id: lesson ${l.id} title/md`);
+    need(markerCount(x.md) === extractFences(l.md).length, `id: lesson ${l.id} has ${markerCount(x.md)} {{code}} markers but the English lesson has ${extractFences(l.md).length} code blocks`);
+    need(!/```|~~~/.test(x.md), `id: lesson ${l.id} must use {{code}} instead of code fences`);
+    need(!!x.deep === !!l.deep, `id: lesson ${l.id} deeper notes must exist in both languages or neither`);
+    need(x.md.length > l.md.length * 0.4, `id: lesson ${l.id} looks truncated (${x.md.length} vs ${l.md.length} chars)`);
+    const nb = ID.newbie[l.id], nbEn = NEWBIE[l.id];
+    need(nb && str(nb.plain) && nb.terms.length === nbEn.terms.length && nb.terms.every((t) => t.length === 2 && str(t[0]) && str(t[1])), `id: newbie ${l.id} must have ${nbEn.terms.length} terms`);
+    if (nb && nbEn) need(nb.terms.every((t, i) => t[0] === nbEn.terms[i][0]), `id: newbie ${l.id} term names must stay as in English (same order)`);
+  }
+}
+Object.keys(ID.lessons).forEach((k) => need(LESSON_INDEX[k], `id: unknown lesson ${k}`));
+COMMANDS.forEach((c) => need(ID.commands[c.name] && str(ID.commands[c.name].summary), `id: command "${c.name}" has no Indonesian summary`));
+Object.keys(ID.commands).forEach((k) => need(COMMANDS.some((c) => c.name === k), `id: unknown command ${k}`));
 
 // Answer templates: complete rows, known topics, links that resolve, every issue in a look-alike group
 const topicIds = new Set(TOPICS.map((t) => t[0]));
